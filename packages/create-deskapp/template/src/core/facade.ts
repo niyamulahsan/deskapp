@@ -29,6 +29,8 @@ export { type HttpOptions, type HttpResult, http } from "@/core/utils/http";
 export { pass } from "@/core/utils/password";
 // Browser automation (Playwright): locate the bundled Chromium + extensions
 export { chromium } from "@/core/utils/playwright";
+// Universal bundled resource resolver (paths for ffmpeg/yt-dlp/models/etc declared in src/config/bundle.ts)
+export { resources } from "@/core/utils/resources";
 // Concurrency / job queue
 export { type Queue, type QueueTask, queue } from "@/core/utils/queue";
 // Cron scheduling (backed by croner)

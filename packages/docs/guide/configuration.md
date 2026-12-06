@@ -10,16 +10,20 @@ Configure your app in `src/config/app.ts`. Update the fields there, then run:
 npm run config:sync
 ```
 
-This syncs the values to `package.json` and build configuration (appId, product name, protocol, etc.).
+This syncs identity values (name/description, NSIS installer fields, UI title). Packaging identity is read from `src/config/app.ts` by `electron-builder.config.cjs`.
 
 ## package.json
 
-The scaffolded app uses `package.json` for scripts, dependencies, and [electron-builder](https://www.electron.build/) configuration. See the template's `package.json` for the full structure.
+The scaffolded app uses `package.json` for scripts and dependencies. See the template's `package.json` for the full structure.
 
 Key parts:
 - **Scripts**: `dev`, `build`, `package`, `maker`, etc.
 - **Dependencies**: Electron, Vue, Vite, Drizzle ORM, etc.
-- **build** section: electron-builder config for packaging per OS.
+- **`electron-builder.config.cjs`**: packaging config (reads `src/config/app.ts` + `src/config/bundle.ts`).
+
+## Bundled runtime resources
+
+External runtime resources (e.g. `.env`, Playwright Chromium, extensions, ffmpeg/yt-dlp binaries) are declared in `src/config/bundle.ts`. See [Bundling & Runtime Resources](./bundling.md).
 
 ## Scripts
 
@@ -33,7 +37,9 @@ Key parts:
 | `build:ui`       | Builds the Vue app with Vite.                                                 |
 | `build:electron` | Builds main and preload with esbuild.                                         |
 | `start`          | Runs the built app with Electron.                                             |
-| `package`        | Builds and packages with electron-builder (outputs to `release/`).            |
+| `bundle:prepare` | Validates/stages enabled bundle resources for packaging.                      |
+| `bundle:prepare:dev` | Validates/stages enabled bundle resources for dev (warns on missing).     |
+| `package`        | Builds, prepares bundle resources, and packages with electron-builder.         |
 | `maker`          | Runs the maker CLI.                                                           |
 
 ## Windows (`src/config/winsetup.ts`)

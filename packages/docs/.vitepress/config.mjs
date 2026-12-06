@@ -57,6 +57,7 @@ export default defineConfig({
             { text: label("box", "Architecture"), link: "/guide/architecture" },
             { text: label("world", "Environment"), link: "/guide/environment" },
             { text: label("settings", "Configuration"), link: "/guide/configuration" },
+            { text: label("package", "Bundling & Resources"), link: "/guide/bundling" },
             { text: label("components", "Modules"), link: "/guide/modules" },
             { text: label("book", "Conventions"), link: "/guide/conventions" },
             { text: label("plug", "Controllers & Bindings"), link: "/guide/controllers" },
@@ -130,6 +131,7 @@ export default defineConfig({
           text: label("browser", "Browser"),
           items: [
             { text: label("browser", "chromium"), link: "/api/chromium" },
+            { text: label("package", "resources"), link: "/api/resources" },
           ],
         },
         {

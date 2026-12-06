@@ -105,4 +105,24 @@ The registry convention is `<module>.<controller>.<handler>`. Results come back 
 
 ## Bundling Chromium & extensions
 
-When packaging with electron-builder, ensure any bundled Chromium/extensions are placed correctly. For unpacked extensions, put them in `src/extensions/` and load with persistent context and `--load-extension` args as shown in the recipes.
+Use the universal bundle manifest (`src/config/bundle.ts`) so Chromium/extensions are staged and packaged consistently:
+
+```ts
+chromium: playwright({ enabled: true, browser: "chromium", to: "chromium" }),
+extensions: dir({ enabled: true, from: "src/extensions", to: "extensions", optional: true, ensure: true }),
+```
+
+- `npm run dev` / `npm run package` run `bundle:prepare` automatically.
+- Prepare stages Chromium on the build/dev machine (local Playwright cache or `playwright install chromium`). It does **not** auto-download on end-user machines.
+- Packaged apps receive the staged resources via `electron-builder` `extraFiles`.
+
+Resolve at runtime with the facade:
+
+```ts
+import { chromium, resources } from "@/core/facade";
+
+const exe = chromium.resolve();        // Chromium executable path
+const extDirs = resources.extensions(); // unpacked extension directories
+```
+
+See [Bundling & Runtime Resources](./bundling.md) and [resources API](../api/resources).

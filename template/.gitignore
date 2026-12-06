@@ -10,6 +10,10 @@ out/
 release/
 coverage/
 
+# Bundled runtime resources (staged locally; do not commit)
+chromium/
+bin/
+
 # Editor / OS
 .DS_Store
 Thumbs.db

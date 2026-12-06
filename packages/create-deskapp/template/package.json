@@ -7,7 +7,7 @@
   "scripts": {
     "prepare": "npm run config:sync && npm run db:schema && npm run bindings:gen",
     "config:sync": "tsx --tsconfig tsconfig.json src/core/maker/sync-config.ts",
-    "dev": "npm run config:sync && npm run db:schema && npm run bindings:gen && concurrently -k --success command-electron -n ui,main,electron \"npm run dev:ui\" \"npm run dev:main\" \"npm run dev:electron\"",
+    "dev": "npm run config:sync && npm run db:schema && npm run bindings:gen && npm run bundle:prepare:dev && concurrently -k --success command-electron -n ui,main,electron \"npm run dev:ui\" \"npm run dev:main\" \"npm run dev:electron\"",
     "dev:ui": "vite --config src/ui/vite.config.ts",
     "dev:main": "node scripts/build-electron.mjs --watch",
     "dev:electron": "node scripts/wait-electron.mjs",
@@ -15,7 +15,7 @@
     "build:ui": "vite build --config src/ui/vite.config.ts",
     "build:electron": "node scripts/build-electron.mjs",
     "start": "electron out/main/index.cjs",
-    "package": "npm run build && electron-builder",
+    "package": "npm run build && npm run bundle:prepare && electron-builder --config electron-builder.config.cjs",
     "maker": "tsx --tsconfig tsconfig.json src/core/maker/mod.ts",
     "db:schema": "tsx --tsconfig tsconfig.json src/core/database/aggregate.ts",
     "bindings:gen": "tsx --tsconfig tsconfig.json src/core/api/generate.manifest.ts",
@@ -26,7 +26,9 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p src/ui/tsconfig.json",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "bundle:prepare": "tsx --tsconfig tsconfig.json scripts/prepare-bundle.ts --package",
+    "bundle:prepare:dev": "tsx --tsconfig tsconfig.json scripts/prepare-bundle.ts --dev"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
@@ -63,51 +65,5 @@
     "vue": "^3.5.42",
     "vue-router": "^5.3.1",
     "wait-on": "^9.5.1"
-  },
-  "build": {
-    "appId": "com.deskapp.app",
-    "productName": "Deskapp",
-    "directories": {
-      "output": "release"
-    },
-    "files": [
-      "out/**/*",
-      "src/ui/dist/**/*",
-      "src/icons/**/*",
-      "src/database/migrations/**/*",
-      "package.json"
-    ],
-    "mac": {
-      "icon": "src/icons/web-app-manifest-512x512.png",
-      "target": "dmg"
-    },
-    "win": {
-      "icon": "src/icons/web-app-manifest-512x512.png",
-      "target": "nsis"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "allowElevation": true,
-      "perMachine": false,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "Deskapp",
-      "uninstallDisplayName": "Deskapp",
-      "include": "scripts/installer.nsh",
-      "deleteAppDataOnUninstall": false
-    },
-    "linux": {
-      "icon": "src/icons/web-app-manifest-512x512.png",
-      "target": "AppImage"
-    },
-    "protocols": [
-      {
-        "name": "Deskapp",
-        "schemes": [
-          "deskapp"
-        ]
-      }
-    ]
   }
 }

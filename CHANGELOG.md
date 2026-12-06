@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.4.0] - 2026-12-06
+
+### Added
+- **Universal bundle manifest (single-exe resources)** - New `src/config/bundle.ts` switchboard declares runtime resources shipped with the app ( `file` / `dir` / `playwright` kinds) such as `.env`, Playwright Chromium, browser extensions, and future binaries like `ffmpeg`/`yt-dlp`. `scripts/prepare-bundle.ts` validates/stages enabled resources before dev/package (build-machine only; package mode fails fast on missing required resources). `electron-builder.config.cjs` reads `src/config/app.ts` + the bundle manifest and auto-generates `extraFiles`, so packaging config has a single source of truth.
+- **Runtime resource resolver** - New `resources` facade (`resources.path/dir/exists/extensions`) resolves bundled resource paths at runtime (env override -> `<exeDir>/<to>` -> cwd dev fallback). `chromium` now delegates to the manifest/resource resolver for compatibility.
+
+### Changed
+- **Builder config source of truth** - `npm run package` uses `electron-builder --config electron-builder.config.cjs`; `config:sync` no longer writes a duplicated `package.json` `build` block (avoids branding/config drift). `dev`/package scripts run bundle prepare automatically.
+
+### Fixed
+- **Validation errors include field details** - `validate.run()` now throws a real `Error` with a detailed message (field/form errors) while preserving `status: 422` and `errors` (flattened), instead of throwing a plain object with a generic message.
+
 ## [1.3.3] - 2026-11-21
 
 ### Fixed

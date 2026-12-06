@@ -25,11 +25,18 @@ export const validate = {
     const result = await schema.safeParseAsync(data);
 
     if (!result.success) {
-      throw {
-        status: 422,
-        message: "Validation failed",
-        errors: result.error.flatten()
-      };
+      const flat = result.error.flatten();
+      const fieldMessages = Object.entries(flat.fieldErrors).flatMap(([field, msgs]) =>
+        (Array.isArray(msgs) ? msgs : []).map((m) => `${field}: ${String(m)}`)
+      );
+      const formMessages = Array.isArray(flat.formErrors) ? flat.formErrors.map(String) : [];
+      const details = [...fieldMessages, ...formMessages].filter(Boolean);
+      const message = details.length > 0 ? `Validation failed: ${details.join("; ")}` : "Validation failed";
+
+      const err: any = new Error(message);
+      err.status = 422;
+      err.errors = flat;
+      throw err;
     }
 
     return result.data;

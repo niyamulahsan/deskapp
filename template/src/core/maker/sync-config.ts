@@ -31,23 +31,9 @@ function syncPackageJson(): boolean {
   pkg.name = appConfig.name;
   pkg.description = appConfig.description;
 
-  pkg.build = pkg.build ?? {};
-  pkg.build.appId = appConfig.appId;
-  pkg.build.productName = appConfig.productName;
-
-  pkg.build.nsis = pkg.build.nsis ?? {};
-  pkg.build.nsis.shortcutName = appConfig.productName;
-  pkg.build.nsis.uninstallDisplayName = appConfig.productName;
-  pkg.build.nsis.include = "scripts/installer.nsh";
-
-  // Keep protocols in sync if present; create a minimal one if missing.
-  const scheme = appConfig.protocol;
-  if (Array.isArray(pkg.build.protocols) && pkg.build.protocols.length > 0) {
-    pkg.build.protocols[0].name = appConfig.productName;
-    pkg.build.protocols[0].schemes = [scheme];
-  } else {
-    pkg.build.protocols = [{ name: appConfig.productName, schemes: [scheme] }];
-  }
+  // electron-builder config is sourced from electron-builder.config.cjs (reads src/config/app.ts + bundle.ts).
+  // Keep package.json free of a duplicated `build` block to avoid config drift.
+  if ("build" in pkg) delete pkg.build;
 
   return writeIfChanged(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
 }

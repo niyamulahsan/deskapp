@@ -66,7 +66,8 @@ my-app/
     main.ts            Electron main process entrypoint
     preload.ts         preload script exposing bindings
   .env                 created from .env.example
-  package.json         scripts, dependencies, electron-builder config
+  electron-builder.config.cjs  packaging config (app identity + bundle resources)
+  package.json         scripts and dependencies
   tsconfig.json        TypeScript config
   drizzle.config.ts    database setup
 ```
@@ -90,7 +91,7 @@ npm run build      # Build UI and Electron main/preload
 npm run package    # Build and package with electron-builder
 ```
 
-Packaged apps will be in the `release/` directory.
+`package` also prepares enabled bundled resources (from `src/config/bundle.ts`) before building the installer. Packaged apps will be in the `release/` directory.
 
 ## Next
 
